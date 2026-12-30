@@ -1,0 +1,12 @@
+# Exact versions tested together on Python 3.14.
+
+# The app
+fastapi==0.170.7
+uvicorn==0.58.0
+mcp==2.4.1
+psycopg[binary]==3.3.11
+python-dotenv==1.2.5
+
+# Tests (httpx2 is what FastAPI's test client uses)
+pytest==9.2.0
+httpx2==2.18.4
