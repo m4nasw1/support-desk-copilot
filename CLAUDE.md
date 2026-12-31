@@ -25,3 +25,4 @@ We are two computer science students, one on Mac and one on Windows. We know bas
 - API: `python -m uvicorn backend.main:app --reload`
 - Database: `docker compose up -d --wait`
 - MCP test tool: `python scripts/call_ping.py`
+- Sample data: `python scripts/collect_samples.py`

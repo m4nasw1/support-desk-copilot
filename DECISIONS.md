@@ -10,7 +10,15 @@ Each entry says what we chose and why. Add new ones at the end of the list.
 - **venv and pip.** They come with Python, so there is nothing extra to install.
 - **Exact package versions in `requirements.txt`.** We both get the same packages, and upgrades are deliberate.
 
+## Decided on 31 December 2026
+- **Streamlit is the product our support desk answers for.** Its docs are Apache-2.0, its `knowledge-base` articles read like help-desk articles, and its problems are simple enough for us to judge. This is separate from using Streamlit to build our review screen. FastAPI was the main alternative: also open (MIT), but more technical, and its questions are in GitHub Discussions, whose API needs a login.
+- **Past tickets come from Streamlit's GitHub issues.** Real support tickets are private. In a random sample of 20 closed issues, 10 had a clear answer by our reading, so we choose tickets by hand. We write new tickets ourselves, for made-up customers.
+- **Issue text is probably reusable, but not certainly.** GitHub's terms (D.6) put content added to a licensed repository under that licence, and Apache-2.0 counts issue-tracker messages meant to improve the software as contributions. But authors keep ownership, and a bug report may not count. This is our reading, not legal advice.
+- **Collected data stays out of Git.** Our repo is public, so committing issue text would republish it. We commit the script and the list of issue numbers instead.
+- **Personal details:** the script removes usernames, emails, home folder names and IP addresses in links. It can miss real names, so a person reads every item. `source_url` still leads to the author, so the data is not anonymous.
+
 ## Still open
+- **Sample data format:** Person 2 still needs to agree, because the tables depend on it. Proposed: one JSON object per line. Help articles have `id`, `type`, `title`, `text`, `source_url`, `licence`. Past tickets have `question`, `answer`, `product_version` (can be empty) and `created_at` instead of `text`.
+- **Stack Overflow as an extra ticket source:** it has 741 `streamlit` questions with an accepted answer. Read its terms first.
 - **Chat model:** local (free, no account) or hosted? Suggestion: start local.
 - **Embedding model:** suggestion: a small local one. Decide before creating the `chunks` table, because its vector size depends on the model.
-- **Source project:** Streamlit is the candidate. Check its docs licence, issue reuse terms and answer quality by 7 January 2027.
