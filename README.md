@@ -2,7 +2,7 @@
 
 Reads a support ticket, finds relevant help material and drafts a reply with sources. A person must approve anything that changes data. The full design is in [plan.md](plan.md).
 
-**Status:** setup only. The API has health checks, the MCP server has one test tool, and the database has no tables yet. There is no AI model, search or review screen so far.
+**Status:** early setup. The API has health checks, the MCP server has one test tool, and the database has its tables and some made-up sample data. There is no AI model, search or review screen so far.
 
 ## What you need
 - Python 3.14 (check: `python3 --version` on Mac, `py -3.14 --version` on Windows)
@@ -43,11 +43,13 @@ Now open `.env` (`open -e .env` on Mac, `notepad .env` on Windows). If the passw
 ## Run it
 In each new terminal, go to the project folder and activate the virtual environment (the second setup step). These commands are the same on Mac and Windows.
 
-Start the database first. The first time, it downloads the database image, so it can take a few minutes. The API keeps its terminal busy while it runs, so open a second terminal for the other commands. The MCP test tool, the tests and the sample collector need neither the database nor the API.
+Start the database first. The first time, it downloads the database image, so it can take a few minutes. The API keeps its terminal busy while it runs, so open a second terminal for the other commands. The MCP test tool and the sample collector need neither the database nor the API. The database tests are skipped if the database is off.
 
 | What | Command |
 |---|---|
 | Start the database | `docker compose up -d --wait` |
+| Create or update the tables | `python -m scripts.migrate` |
+| Add made-up customers and tickets | `python -m scripts.seed` |
 | Start the API | `python -m uvicorn backend.main:app --reload` |
 | Call the MCP test tool | `python scripts/call_ping.py` |
 | Run the tests | `python -m pytest` |
@@ -60,7 +62,9 @@ With the API running, open:
 - http://127.0.0.1:8000/health/db: can it reach the database, and is pgvector (the add-on for AI search) on? Expect `{"status":"ok","pgvector":"1.0.0"}`
 - http://127.0.0.1:8000/docs: a page for trying the API
 
-`call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`. The tests should all pass.
+Run `scripts.migrate` after the first start, and again whenever you pull a new file in `db/migrations/`. Then run `scripts.seed` once. Both are safe to repeat.
+
+`call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`. The tests should all pass. They use a separate database, so your data is not touched.
 
 `collect_samples.py` needs internet but no account. It saves 10 Streamlit help articles and 10 past tickets in `data/samples.jsonl`. Git ignores `data/`, so each of us runs it once.
 
@@ -72,6 +76,8 @@ With the API running, open:
 | `scripts/` | Small programs we run by hand |
 | `tests/` | Automated tests |
 | `data/` | Collected sample data (created by the script, not in Git) |
+| `docs/data-formats.md` | The formats we both build against |
+| `db/migrations/` | Numbered SQL files that create and change the tables |
 | `db/init.sql` | Switches on pgvector when the database is first created |
 
 ## Common problems

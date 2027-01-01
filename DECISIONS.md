@@ -17,8 +17,14 @@ Each entry says what we chose and why. Add new ones at the end of the list.
 - **Collected data stays out of Git.** Our repo is public, so committing issue text would republish it. We commit the script and the list of issue numbers instead.
 - **Personal details:** the script removes usernames, emails, home folder names and IP addresses in links. It can miss real names, so a person reads every item. `source_url` still leads to the author, so the data is not anonymous.
 
+## Decided on 1 January 2027
+- **Sample data format accepted as it is.** Person 1's fields fit the tables. The agreed formats are in `docs/data-formats.md`.
+- **Plain SQL migrations with our own short script.** We can read and explain all of it. Alembic adds SQLAlchemy, which is more to learn, and yoyo is another package. The downside is no automatic undo.
+- **The `embedding` column comes later.** Its size depends on the embedding model, which we have not chosen.
+- **The database enforces ownership of private documents.** A private document must have a customer and a public one must not, so a loading mistake fails instead of leaking data.
+- **Database tests use a separate database.** They are skipped with a message when Docker is off.
+
 ## Still open
-- **Sample data format:** Person 2 still needs to agree, because the tables depend on it. Proposed: one JSON object per line. Help articles have `id`, `type`, `title`, `text`, `source_url`, `licence`. Past tickets have `question`, `answer`, `product_version` (can be empty) and `created_at` instead of `text`.
 - **Stack Overflow as an extra ticket source:** it has 741 `streamlit` questions with an accepted answer. Read its terms first.
 - **Chat model:** local (free, no account) or hosted? Suggestion: start local.
-- **Embedding model:** suggestion: a small local one. Decide before creating the `chunks` table, because its vector size depends on the model.
+- **Embedding model:** suggestion: a small local one. Decide before week 3, because search by meaning needs the `embedding` column.
