@@ -5,12 +5,19 @@ Reads a support ticket, finds relevant help material and drafts a reply with sou
 **Status:** setup only. The API has health checks, the MCP server has one test tool, and the database has no tables yet. There is no AI model, search or review screen so far.
 
 ## What you need
-- Python 3.14 (`python3 --version` on Mac, `py --version` on Windows)
-- Git
-- Docker Desktop, open and running. It runs the database in a container, which is a small isolated environment.
+- Python 3.14 (check: `python3 --version` on Mac, `py -3.14 --version` on Windows)
+- Git (check: `git --version`)
+- [Docker Desktop](https://docs.docker.com/desktop/), open and running (check: `docker info` shows a `Server` section with no error). It runs the database in a container, which is a small isolated environment.
+
+If you have just installed one of these, close your terminal and open a new one, or the command may not be found.
 
 ## First-time setup
-Get the code, open a terminal in the project folder, then run the steps for your computer. A virtual environment (`.venv`) is a private package folder for this project.
+Open a terminal in the folder where you keep your projects, then get the code (skip this if you already have it):
+```
+git clone https://github.com/m4nasw1/support-desk-copilot.git
+cd support-desk-copilot
+```
+Stay in this `support-desk-copilot` folder for every command below. Run the steps for your computer. A virtual environment (`.venv`) is a private package folder for this project.
 
 **Mac**
 ```bash
@@ -29,10 +36,14 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 If PowerShell blocks the activate step, run `Set-ExecutionPolicy -Scope Process RemoteSigned` and try again. It affects only that window.
 
-Now open `.env`. If the password is still `replace-me`, change it to your own, using letters and numbers only. Do this before starting the database.
+Your prompt should now start with `(.venv)`.
+
+Now open `.env` (`open -e .env` on Mac, `notepad .env` on Windows). If the password is still `replace-me`, change it to your own, using letters and numbers only. Save the file. Do this before starting the database.
 
 ## Run it
-Activate the virtual environment in each new terminal (the second setup step). These commands are the same on Mac and Windows.
+In each new terminal, go to the project folder and activate the virtual environment (the second setup step). These commands are the same on Mac and Windows.
+
+Start the database first. The first time, it downloads the database image, so it can take a few minutes. The API keeps its terminal busy while it runs, so open a second terminal for the other commands. The MCP test tool, the tests and the sample collector need neither the database nor the API.
 
 | What | Command |
 |---|---|
@@ -40,15 +51,18 @@ Activate the virtual environment in each new terminal (the second setup step). T
 | Start the API | `python -m uvicorn backend.main:app --reload` |
 | Call the MCP test tool | `python scripts/call_ping.py` |
 | Run the tests | `python -m pytest` |
+| Collect the sample data | `python scripts/collect_samples.py` |
 | Stop the API | `Ctrl+C` |
 | Stop the database, keeping its data | `docker compose down` |
 
 With the API running, open:
-- http://127.0.0.1:8000/health: is the app running?
-- http://127.0.0.1:8000/health/db: can it reach the database, and is pgvector on?
+- http://127.0.0.1:8000/health: is the app running? Expect `{"status":"ok"}`
+- http://127.0.0.1:8000/health/db: can it reach the database, and is pgvector (the add-on for AI search) on? Expect `{"status":"ok","pgvector":"1.0.0"}`
 - http://127.0.0.1:8000/docs: a page for trying the API
 
-`call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`.
+`call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`. The tests should all pass.
+
+`collect_samples.py` needs internet but no account. It saves 10 Streamlit help articles and 10 past tickets in `data/samples.jsonl`. Git ignores `data/`, so each of us runs it once.
 
 ## Folders
 | Path | Purpose |
@@ -57,9 +71,12 @@ With the API running, open:
 | `mcp_server/` | MCP server and its tools |
 | `scripts/` | Small programs we run by hand |
 | `tests/` | Automated tests |
+| `data/` | Collected sample data (created by the script, not in Git) |
 | `db/init.sql` | Switches on pgvector when the database is first created |
 
 ## Common problems
+- **`docker` is not recognized / command not found:** open Docker Desktop, then close your terminal and open a new one. In VS Code, restart VS Code itself.
 - **Cannot connect to Docker:** open Docker Desktop and wait for it to finish starting.
+- **Port 8000 is in use:** the API is probably still running in another terminal. Press `Ctrl+C` there.
 - **Port 5432 is in use:** change `POSTGRES_PORT` in `.env` to `5433`, then start the database again.
 - **Password fails after you edit `.env`:** the database keeps the password it was created with. Put the old one back. If you can lose all local data, `docker compose down -v` deletes the database so you can start again.
