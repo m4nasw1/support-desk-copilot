@@ -53,7 +53,7 @@ Python 3.11+, FastAPI, Streamlit, PostgreSQL (full-text search, pgvector, recipr
 Source project candidate: Streamlit. Check docs licence, issue reuse terms and answer quality by 7 January.
 
 ## MCP tools
-search_past_tickets, get_ticket, create_ticket, update_ticket, check_product_version, draft_reply. Write tools only create a pending action.
+search_knowledge, get_ticket, create_ticket, update_ticket, check_product_version, draft_reply. Write tools only create a pending action.
 
 ## Database
 | Table | Main fields | Links to |

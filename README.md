@@ -2,7 +2,7 @@
 
 Reads a support ticket, finds relevant help material and drafts a reply with sources. A person must approve anything that changes data. The full design is in [plan.md](plan.md).
 
-**Status:** early setup. The API has health checks, the MCP server has tools that read a ticket, search past tickets and check a version, and the database has its tables, made-up customers and searchable sample data. Search only matches keywords for now. There is no chat model or review screen so far.
+**Status:** early setup. The API has health checks, the MCP server has tools that read a ticket, search help articles and past tickets, and check a version, and the database has its tables, made-up customers and searchable sample data. Search only matches keywords for now. There is no chat model or review screen so far.
 
 ## What you need
 - Python 3.14 (check: `python3 --version` on Mac, `py -3.14 --version` on Windows)
@@ -77,12 +77,12 @@ The database must be on, with the tables and sample data loaded. The number is t
 
 ```
 python scripts/call_tools.py 1 get_ticket
-python scripts/call_tools.py 1 search_past_tickets "dashboard shows old numbers"
+python scripts/call_tools.py 1 search_knowledge "dashboard shows old numbers"
 python scripts/call_tools.py 1 check_product_version
 ```
 
 - `get_ticket` reads the ticket.
-- `search_past_tickets` finds solved tickets that share a word with yours. It shows public ones and that customer's own.
+- `search_knowledge` finds help articles and solved tickets that share a word with your search. It shows public ones and that customer's own. Each result's `type` says which it is.
 - `check_product_version` compares the ticket's Streamlit version with the newest on PyPI, the public Python package list. It needs internet but no account.
 
 Our code chooses the ticket when it starts the server. The tools have no ticket or customer argument, so the model cannot ask for another customer's data.
