@@ -101,3 +101,5 @@ connection.execute(
 ```
 
 It returns public chunks plus that customer's private ones.
+
+In Python, the ticket and search result formats are the classes `Ticket` and `SearchResult` in `backend/formats.py`. `backend/search.py` has a simple keyword search. Replace what is inside the function, but keep its arguments and result.
