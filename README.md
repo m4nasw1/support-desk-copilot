@@ -2,7 +2,7 @@
 
 Reads a support ticket, finds relevant help material and drafts a reply with sources. A person must approve anything that changes data. The full design is in [plan.md](plan.md).
 
-**Status:** early setup. The API has health checks, the MCP server has one test tool, and the database has its tables and some made-up sample data. There is no AI model, search or review screen so far.
+**Status:** early setup. The API has health checks, the MCP server has one test tool, and the database has its tables, made-up customers and searchable sample data. There is no chat model, search or review screen so far.
 
 ## What you need
 - Python 3.14 (check: `python3 --version` on Mac, `py -3.14 --version` on Windows)
@@ -50,6 +50,7 @@ Start the database first. The first time, it downloads the database image, so it
 | Start the database | `docker compose up -d --wait` |
 | Create or update the tables | `python -m scripts.migrate` |
 | Add made-up customers and tickets | `python -m scripts.seed` |
+| Load the sample data, after collecting it | `python -m scripts.ingest` |
 | Start the API | `python -m uvicorn backend.main:app --reload` |
 | Call the MCP test tool | `python scripts/call_ping.py` |
 | Run the tests | `python -m pytest` |
@@ -64,6 +65,8 @@ With the API running, open:
 
 Run `scripts.migrate` after the first start, and again whenever you pull a new file in `db/migrations/`. Then run `scripts.seed` once. Both are safe to repeat.
 
+`scripts.ingest` cleans the collected data, splits it into chunks and stores each with its embedding (numbers that capture its meaning). The first run downloads a free model of about 65 MB into `.model_cache/`. A warning about symlinks on Windows is harmless. It is safe to repeat: run it again after `scripts.seed` or after the data changes.
+
 `call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`. The tests should all pass. They use a separate database, so your data is not touched.
 
 `collect_samples.py` needs internet but no account. It saves 10 Streamlit help articles and 10 past tickets in `data/samples.jsonl`. Git ignores `data/`, so each of us runs it once.
@@ -75,12 +78,14 @@ Run `scripts.migrate` after the first start, and again whenever you pull a new f
 | `mcp_server/` | MCP server and its tools |
 | `scripts/` | Small programs we run by hand |
 | `tests/` | Automated tests |
+| `.model_cache/` | The embedding model (downloaded by the script, not in Git) |
 | `data/` | Collected sample data (created by the script, not in Git) |
 | `docs/data-formats.md` | The formats we both build against |
 | `db/migrations/` | Numbered SQL files that create and change the tables |
 | `db/init.sql` | Switches on pgvector when the database is first created |
 
 ## Common problems
+- **`No module named 'fastembed'`:** a teammate added a package. Run `python -m pip install -r requirements.txt` again.
 - **`docker` is not recognized / command not found:** open Docker Desktop, then close your terminal and open a new one. In VS Code, restart VS Code itself.
 - **Cannot connect to Docker:** open Docker Desktop and wait for it to finish starting.
 - **Port 8000 is in use:** the API is probably still running in another terminal. Press `Ctrl+C` there.

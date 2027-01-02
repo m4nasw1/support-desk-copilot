@@ -24,7 +24,12 @@ Each entry says what we chose and why. Add new ones at the end of the list.
 - **The database enforces ownership of private documents.** A private document must have a customer and a public one must not, so a loading mistake fails instead of leaking data.
 - **Database tests use a separate database.** They are skipped with a message when Docker is off.
 
+## Decided on 2 January 2027
+- **Embedding model: `bge-small-en-v1.5`, run on our own computers with `fastembed`.** It is free (MIT licence), needs no account, and no ticket text leaves our computer. On our 20 items and 20 questions written for the purpose, the right item came first for 18 questions, against 19 for `all-MiniLM-L6-v2` and 18 for `granite-embedding-small-english-r2`. That is a tie in such a small test. MiniLM ignores text after 256 tokens and bge-small after 512, so bge-small suits our chunks better. Compare again with the 50 test questions in week 3.
+- **We did not test paid models.** OpenAI and Voyage start at $0.02 per million tokens, so our data would cost under a cent. But they need an account, and would send private tickets to another company.
+- **Chunks of up to 1,200 characters, with no overlap.** With 1,500, two chunks full of code were too long for the model, which would have ignored their endings. Overlap would repeat text, so we add it only if the search tests show a need.
+- **Loading twice is safe.** Unchanged items are skipped. Changed items are deleted and added again, so their chunks get new ids. An item removed from the sample file stays in the database until we delete it.
+
 ## Still open
 - **Stack Overflow as an extra ticket source:** it has 741 `streamlit` questions with an accepted answer. Read its terms first.
 - **Chat model:** local (free, no account) or hosted? Suggestion: start local.
-- **Embedding model:** suggestion: a small local one. Decide before week 3, because search by meaning needs the `embedding` column.
