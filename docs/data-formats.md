@@ -43,7 +43,9 @@ A small piece of a help article or past ticket. Person 1's ingestion script crea
 
 Do not fill in `chunks.search_vector`. PostgreSQL makes it from `text`. It covers only `text`, so include the title there if keyword search should find it.
 
-There is no `embedding` column yet. Its size depends on the embedding model, so we add it in a second migration once we choose one.
+`chunks.embedding` holds 384 numbers from the `bge-small-en-v1.5` model. `scripts/ingest.py` fills it in for every chunk that has none, including the seeded ones. Search questions must use the same model: call `embed_question` in `backend/embeddings.py`, and sort by `chunks.embedding <=> %(question)s::vector`, where the smallest value is the best match.
+
+A chunk is at most 1,200 characters and starts with the document's title. Long tickets become separate `Question:` and `Answer:` chunks.
 
 ### Loading `data/samples.jsonl`
 Save one `documents` row per item, then its chunks.

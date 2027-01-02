@@ -28,5 +28,6 @@ We are two computer science students, one on Mac and one on Windows. We know bas
 - Database: `docker compose up -d --wait`
 - Create or update tables: `python -m scripts.migrate`
 - Made-up customers and tickets: `python -m scripts.seed`
+- Load the sample data: `python -m scripts.ingest`
 - MCP test tool: `python scripts/call_ping.py`
 - Sample data: `python scripts/collect_samples.py`
