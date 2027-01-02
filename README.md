@@ -2,7 +2,7 @@
 
 Reads a support ticket, finds relevant help material and drafts a reply with sources. A person must approve anything that changes data. The full design is in [plan.md](plan.md).
 
-**Status:** early setup. The API has health checks, the MCP server has one test tool, and the database has its tables, made-up customers and searchable sample data. There is no chat model, search or review screen so far.
+**Status:** early setup. The API has health checks, the MCP server has tools that read a ticket, search past tickets and check a version, and the database has its tables, made-up customers and searchable sample data. Search only matches keywords for now. There is no chat model or review screen so far.
 
 ## What you need
 - Python 3.14 (check: `python3 --version` on Mac, `py -3.14 --version` on Windows)
@@ -53,6 +53,7 @@ Start the database first. The first time, it downloads the database image, so it
 | Load the sample data, after collecting it | `python -m scripts.ingest` |
 | Start the API | `python -m uvicorn backend.main:app --reload` |
 | Call the MCP test tool | `python scripts/call_ping.py` |
+| Call a real MCP tool | `python scripts/call_tools.py 1 get_ticket` (more below) |
 | Run the tests | `python -m pytest` |
 | Collect the sample data | `python scripts/collect_samples.py` |
 | Stop the API | `Ctrl+C` |
@@ -70,6 +71,21 @@ Run `scripts.migrate` after the first start, and again whenever you pull a new f
 `call_ping.py` starts the MCP server itself and should end with `Reply: pong: hello`. The tests should all pass. They use a separate database, so your data is not touched.
 
 `collect_samples.py` needs internet but no account. It saves 10 Streamlit help articles and 10 past tickets in `data/samples.jsonl`. Git ignores `data/`, so each of us runs it once.
+
+## Call the MCP tools
+The database must be on, with the tables and sample data loaded. The number is the ticket to work on: `scripts.seed` makes tickets 1 to 6 in a new database.
+
+```
+python scripts/call_tools.py 1 get_ticket
+python scripts/call_tools.py 1 search_past_tickets "dashboard shows old numbers"
+python scripts/call_tools.py 1 check_product_version
+```
+
+- `get_ticket` reads the ticket.
+- `search_past_tickets` finds solved tickets that share a word with yours. It shows public ones and that customer's own.
+- `check_product_version` compares the ticket's Streamlit version with the newest on PyPI, the public Python package list. It needs internet but no account.
+
+Our code chooses the ticket when it starts the server. The tools have no ticket or customer argument, so the model cannot ask for another customer's data.
 
 ## Folders
 | Path | Purpose |

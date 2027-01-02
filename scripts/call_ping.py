@@ -15,7 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 async def main() -> None:
     server = StdioServerParameters(
         command=sys.executable,  # the same Python that runs this script
-        args=["-m", "mcp_server.server"],
+        # ping does not use the ticket, so any number works.
+        args=["-m", "mcp_server.server", "--ticket-id", "1"],
         cwd=PROJECT_ROOT,
     )
     async with Client(server, read_timeout_seconds=15) as client:

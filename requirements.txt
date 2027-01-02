@@ -7,7 +7,8 @@ mcp==2.4.1
 psycopg[binary]==3.3.11
 python-dotenv==1.2.5
 fastembed==0.10.1
-
-# Tests (httpx2 is what FastAPI's test client uses; scripts/collect_samples.py uses it too)
-pytest==9.2.0
 httpx2==2.18.4
+packaging==26.4
+
+# Tests (FastAPI's test client also uses httpx2, above)
+pytest==9.2.0

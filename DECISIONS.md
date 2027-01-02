@@ -29,6 +29,9 @@ Each entry says what we chose and why. Add new ones at the end of the list.
 - **We did not test paid models.** OpenAI and Voyage start at $0.02 per million tokens, so our data would cost under a cent. But they need an account, and would send private tickets to another company.
 - **Chunks of up to 1,200 characters, with no overlap.** With 1,500, two chunks full of code were too long for the model, which would have ignored their endings. Overlap would repeat text, so we add it only if the search tests show a need.
 - **Loading twice is safe.** Unchanged items are skipped. Changed items are deleted and added again, so their chunks get new ids. An item removed from the sample file stays in the database until we delete it.
+- **Each MCP server works on one ticket, set by our code.** We start it with `--ticket-id`, and it finds the customer from that ticket. If the model could send a ticket number, a trick in a ticket could make it read another customer's data. The cost is starting a server for each ticket. In week 3 the backend must take the number from the signed-in person's request, never from the model.
+- **Keyword search for now.** One shared word is enough to match, so some results are weak. It lives in `backend/search.py`, so Person 1 can replace it in week 3 without changing the tool.
+- **`check_product_version` asks PyPI for the newest Streamlit version.** It is free and sends nothing about the ticket. The answer changes with each release, so tests use a fixed version.
 
 ## Still open
 - **Stack Overflow as an extra ticket source:** it has 741 `streamlit` questions with an accepted answer. Read its terms first.
