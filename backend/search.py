@@ -7,10 +7,12 @@ from backend.database import VISIBLE_TO_CUSTOMER
 from backend.formats import SearchResult
 
 
-def search_past_tickets(
+def search_knowledge(
     connection: psycopg.Connection, customer_id: int, query: str, limit: int = 5
 ) -> list[SearchResult]:
-    """Return past-ticket chunks that share a word with the query, best first.
+    """Return help-article and past-ticket chunks that share a word with the query.
+
+    The best match comes first.
 
     customer_id must come from the ticket record, never from the model.
     """
@@ -26,7 +28,6 @@ def search_past_tickets(
             "FROM chunks JOIN documents ON documents.id = chunks.document_id "
             "CROSS JOIN question "
             "WHERE chunks.search_vector @@ question.words "
-            "AND documents.type = 'past_ticket' "
             f"AND {VISIBLE_TO_CUSTOMER} "
             "ORDER BY score DESC, chunks.id LIMIT %(limit)s",
             {"query": query, "customer_id": customer_id, "limit": limit},

@@ -3,7 +3,7 @@
 Run from the project folder, with the database on:
 
     python scripts/call_tools.py 1 get_ticket
-    python scripts/call_tools.py 1 search_past_tickets "dashboard shows old numbers"
+    python scripts/call_tools.py 1 search_knowledge "dashboard shows old numbers"
     python scripts/call_tools.py 1 check_product_version
 
 The number is the ticket. Here you choose it; in the app, the backend will.
@@ -18,7 +18,7 @@ from pathlib import Path
 from mcp import Client, StdioServerParameters
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TOOLS = ["get_ticket", "search_past_tickets", "check_product_version"]
+TOOLS = ["get_ticket", "search_knowledge", "check_product_version"]
 
 
 async def call(ticket_id: int, tool: str, arguments: dict) -> None:
@@ -38,10 +38,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Call one of our MCP tools")
     parser.add_argument("ticket_id", type=int)
     parser.add_argument("tool", choices=TOOLS)
-    parser.add_argument("query", nargs="?", help="only for search_past_tickets")
+    parser.add_argument("query", nargs="?", help="only for search_knowledge")
     args = parser.parse_args()
-    if (args.tool == "search_past_tickets") != (args.query is not None):
-        parser.error("search_past_tickets needs a query, and the other tools take none")
+    if (args.tool == "search_knowledge") != (args.query is not None):
+        parser.error("search_knowledge needs a query, and the other tools take none")
     asyncio.run(call(args.ticket_id, args.tool, {"query": args.query} if args.query else {}))
 
 

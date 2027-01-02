@@ -32,6 +32,7 @@ Each entry says what we chose and why. Add new ones at the end of the list.
 - **Each MCP server works on one ticket, set by our code.** We start it with `--ticket-id`, and it finds the customer from that ticket. If the model could send a ticket number, a trick in a ticket could make it read another customer's data. The cost is starting a server for each ticket. In week 3 the backend must take the number from the signed-in person's request, never from the model.
 - **Keyword search for now.** One shared word is enough to match, so some results are weak. It lives in `backend/search.py`, so Person 1 can replace it in week 3 without changing the tool.
 - **`check_product_version` asks PyPI for the newest Streamlit version.** It is free and sends nothing about the ticket. The answer changes with each release, so tests use a fixed version.
+- **One search tool, `search_knowledge`, covers help articles and past tickets.** The plan named it `search_past_tickets`, but also said that search returns both. With two tools, the model could pick the wrong one and miss the best answer. The risk is that one type crowds out the other, so check this with the 50 test questions in week 3.
 
 ## Still open
 - **Stack Overflow as an extra ticket source:** it has 741 `streamlit` questions with an accepted answer. Read its terms first.

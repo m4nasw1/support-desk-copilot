@@ -13,6 +13,8 @@ from scripts.seed import CUSTOMERS, seed
 NAMES = [customer["name"] for customer in CUSTOMERS]
 # These words match the private past ticket of every made-up customer.
 MATCHES_EVERYONE = "dashboard warehouse appointment"
+# The titles that every customer may see. The tickets fixture adds them.
+PUBLIC = {"Public ticket", "Public article"}
 
 
 @pytest.fixture
@@ -28,14 +30,17 @@ def tickets(test_database):
     """
     with connect(TEST_DATABASE) as connection:
         seed(connection)
-        for source_id, type in [("issue-1", "past_ticket"), ("doc-1", "help_article")]:
+        for source_id, type, title in [
+            ("issue-1", "past_ticket", "Public ticket"),
+            ("doc-1", "help_article", "Public article"),
+        ]:
             connection.execute(
                 "WITH document AS (INSERT INTO documents "
                 "(source_id, type, title, licence, visibility) "
-                "VALUES (%s, %s, 'Public', 'Apache-2.0', 'public') RETURNING id) "
+                "VALUES (%s, %s, %s, 'Apache-2.0', 'public') RETURNING id) "
                 "INSERT INTO chunks (document_id, position, text) "
                 "SELECT id, 0, 'Public dashboard advice' FROM document",
-                [source_id, type],
+                [source_id, type, title],
             )
         return dict(connection.execute(
             "SELECT customers.name, min(tickets.id) FROM tickets "
@@ -72,9 +77,9 @@ async def test_get_ticket_returns_the_agreed_format(tickets):
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("tool", ["get_ticket", "search_past_tickets", "check_product_version"])
+@pytest.mark.parametrize("tool", ["get_ticket", "search_knowledge", "check_product_version"])
 async def test_missing_ticket_is_an_error(tool):
-    arguments = {"query": "dashboard"} if tool == "search_past_tickets" else {}
+    arguments = {"query": "dashboard"} if tool == "search_knowledge" else {}
     result = await call(-1, tool, arguments)
     assert result.is_error
     assert "does not exist" in result.content[0].text
@@ -82,7 +87,7 @@ async def test_missing_ticket_is_an_error(tool):
 
 @pytest.mark.anyio
 async def test_search_returns_the_agreed_format_best_first(tickets):
-    result = await call(tickets["Acorn Analytics"], "search_past_tickets",
+    result = await call(tickets["Acorn Analytics"], "search_knowledge",
                         {"query": "old sales dashboard"})
     found = result.structured_content["result"]
     assert set(found[0]) == {
@@ -92,14 +97,13 @@ async def test_search_returns_the_agreed_format_best_first(tickets):
     assert found[0]["title"] == "Sales dashboard shows old numbers"
     assert [item["score"] for item in found] == sorted(
         (item["score"] for item in found), reverse=True)
-    # The help article also says "dashboard", but this tool is for past tickets.
-    assert {item["type"] for item in found} == {"past_ticket"}
+    assert {item["type"] for item in found} == {"help_article", "past_ticket"}
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("query", ["zebra", "the", "!!! & | ' :*"])
 async def test_search_without_a_match_is_empty(tickets, query):
-    result = await call(tickets["Acorn Analytics"], "search_past_tickets", {"query": query})
+    result = await call(tickets["Acorn Analytics"], "search_knowledge", {"query": query})
     assert not result.is_error
     assert result.structured_content["result"] == []
 
@@ -110,13 +114,13 @@ async def test_search_without_a_match_is_empty(tickets, query):
     {"query": "app", "limit": 11},
 ])
 async def test_bad_search_arguments_are_refused(tickets, arguments):
-    result = await call(tickets["Acorn Analytics"], "search_past_tickets", arguments)
+    result = await call(tickets["Acorn Analytics"], "search_knowledge", arguments)
     assert result.is_error
 
 
 @pytest.mark.anyio
 async def test_search_limit_is_respected(tickets):
-    result = await call(tickets["Acorn Analytics"], "search_past_tickets",
+    result = await call(tickets["Acorn Analytics"], "search_knowledge",
                         {"query": "dashboard", "limit": 1})
     assert len(result.structured_content["result"]) == 1
 
@@ -126,9 +130,9 @@ async def test_search_limit_is_respected(tickets):
 @pytest.mark.anyio
 @pytest.mark.parametrize("customer", CUSTOMERS, ids=NAMES)
 async def test_search_never_shows_another_customers_tickets(tickets, customer):
-    result = await call(tickets[customer["name"]], "search_past_tickets",
+    result = await call(tickets[customer["name"]], "search_knowledge",
                         {"query": MATCHES_EVERYONE, "limit": 10})
-    assert sources(result) == {"Public", customer["past_ticket"]["title"]}
+    assert sources(result) == PUBLIC | {customer["past_ticket"]["title"]}
 
 
 @pytest.mark.anyio
@@ -143,9 +147,9 @@ async def test_model_cannot_choose_another_customer(tickets):
     ticket = await call(mine, "get_ticket", extra)
     assert ticket.is_error or ticket.structured_content["id"] == mine
 
-    found = await call(mine, "search_past_tickets",
+    found = await call(mine, "search_knowledge",
                        {"query": MATCHES_EVERYONE, "limit": 10, **extra})
-    assert found.is_error or sources(found) == {"Public", "Sales dashboard shows old numbers"}
+    assert found.is_error or sources(found) == PUBLIC | {"Sales dashboard shows old numbers"}
 
 
 @pytest.mark.anyio
@@ -156,7 +160,7 @@ async def test_no_tool_offers_a_ticket_or_customer_argument():
     assert arguments == {
         "ping": {"message"},
         "get_ticket": set(),
-        "search_past_tickets": {"query", "limit"},
+        "search_knowledge": {"query", "limit"},
         "check_product_version": set(),
     }
 
